@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echo of Her - 音色选择</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0f;color:#e8e0d8;font-family:'Segoe UI','Noto Sans SC',sans-serif;min-height:100vh;padding:40px 20px}
+h1{text-align:center;font-weight:300;font-size:1.6rem;letter-spacing:.2em;color:#c4a882;margin-bottom:8px}
+.sub{text-align:center;color:rgba(232,224,216,.4);font-size:.85rem;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;max-width:1100px;margin:0 auto}
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:24px;cursor:pointer;transition:all .3s}
+.card:hover{background:rgba(255,255,255,.06);border-color:rgba(196,168,130,.3);transform:translateY(-2px)}
+.card.active{border-color:#c4a882;background:rgba(196,168,130,.08);box-shadow:0 0 30px rgba(196,168,130,.15)}
+.card .tag{font-size:.7rem;color:#7ec8a0;background:rgba(126,200,160,.1);padding:2px 10px;border-radius:10px;display:inline-block;margin-bottom:10px}
+.card .tag.male{color:#60a5fa;background:rgba(96,165,250,.1)}
+.card .tag.dialect{color:#a78bfa;background:rgba(167,139,250,.1)}
+.card .name{font-size:1.1rem;font-weight:500;margin-bottom:4px}
+.card .voice{font-size:.75rem;color:rgba(232,224,216,.4);font-family:monospace;margin-bottom:12px}
+.card .desc{font-size:.85rem;color:rgba(232,224,216,.6);margin-bottom:16px;line-height:1.5}
+.card audio{width:100%;height:36px;border-radius:8px;filter:invert(.8) hue-rotate(180deg)}
+.footer{text-align:center;margin-top:40px;color:rgba(232,224,216,.3);font-size:.8rem}
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(196,168,130,.9);color:#0a0a0f;padding:10px 24px;border-radius:20px;font-size:.85rem;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<h1>Echo of Her</h1>
+<p class="sub">选择她的声音 — 点击卡片试听，双击确认选择</p>
+<div class="grid" id="grid"></div>
+<div class="footer">选好后双击卡片，或点击下方按钮应用</div>
+<div id="toast"></div>
+
+<script>
+const voices=[
+{id:"xiaoxiao",voice:"zh-CN-XiaoxiaoNeural",gender:"female",desc:"温柔年轻女声，适合大多数场景",tag:"推荐"},
+{id:"xiaoyi",voice:"zh-CN-XiaoyiNeural",gender:"female",desc:"知性成熟女声，语调沉稳优雅"},
+{id:"yunjian",voice:"zh-CN-YunjianNeural",gender:"male",desc:"沉稳男声，低沉有磁性"},
+{id:"yunxi",voice:"zh-CN-YunxiNeural",gender:"male",desc:"阳光男声，年轻活力有亲和力"},
+{id:"yunxia",voice:"zh-CN-YunxiaNeural",gender:"male",desc:"少年男声，清澈干净"},
+{id:"yunyang",voice:"zh-CN-YunyangNeural",gender:"male",desc:"新闻播音风格，正式端庄"},
+{id:"xiaobei",voice:"zh-CN-liaoning-XiaobeiNeural",gender:"female",desc:"东北口音女声，豪爽接地气",tag:"方言"},
+{id:"xiaoni",voice:"zh-CN-shaanxi-XiaoniNeural",gender:"female",desc:"陕西口音女声，质朴温暖",tag:"方言"},
+{id:"hiugaai",voice:"zh-HK-HiuGaaiNeural",gender:"female",desc:"粤语女声，温柔港风",tag:"粤语"},
+{id:"iumaan",voice:"zh-HK-HiuMaanNeural",gender:"female",desc:"粤语女声，活泼可爱",tag:"粤语"},
+{id:"wanlung",voice:"zh-HK-WanLungNeural",gender:"male",desc:"粤语男声，成熟稳重",tag:"粤语"},
+{id:"hsiaochen",voice:"zh-TW-HsiaoChenNeural",gender:"female",desc:"台湾腔女声，甜美柔和",tag:"台湾"},
+{id:"hsiaoyu",voice:"zh-TW-HsiaoYuNeural",gender:"female",desc:"台湾腔女声，清新自然",tag:"台湾"},
+{id:"yunjhe",voice:"zh-TW-YunJheNeural",gender:"male",desc:"台湾腔男声，温文尔雅",tag:"台湾"},
+];
+
+let selected=null;
+const saved=localStorage.getItem('eoh_voice');
+if(saved)selected=saved;
+
+const grid=document.getElementById('grid');
+voices.forEach(v=>{
+const c=document.createElement('div');
+c.className='card'+(v.id===selected?' active':'');
+c.innerHTML=`
+<div class="tag${v.gender==='male'?' male':''}${v.tag==='方言'||v.tag==='粤语'||v.tag==='台湾'?' dialect':''}">${v.tag||'普通话'}</div>
+<div class="name">${v.id}</div>
+<div class="voice">${v.voice}</div>
+<div class="desc">${v.desc}</div>
+<audio controls preload="none"><source src="voice_samples/${v.id}.mp3" type="audio/mpeg"></audio>`;
+c.addEventListener('click',()=>{
+grid.querySelectorAll('.card').forEach(x=>x.classList.remove('active'));
+c.classList.add('active');selected=v.id;
+});
+c.addEventListener('dblclick',()=>{applyVoice(v.id)});
+grid.appendChild(c);
+});
+
+function applyVoice(id){
+localStorage.setItem('eoh_voice',id);
+const t=document.getElementById('toast');t.textContent='已选择: '+id;t.classList.add('show');
+setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+if(!selected)document.querySelector('.card')?.classList.add('active');
+</script>
+</body>
+</html>

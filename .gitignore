@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+
+# Environment
+.env
+
+# Database
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Capture
+_capture.jpg
+
+# Node
+node_modules/
+electron-app/node_modules/
+electron-app/dist/
+
+# Test files
+test_*.mp3
+_inspect.py
+_list_voices.py
+
+# Build artifacts
+*.exe
